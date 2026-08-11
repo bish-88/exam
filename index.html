@@ -75,22 +75,26 @@
   #historyScreen{display:none;}
   .history-toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
   .history-empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:0.92rem;}
+  .history-item-wrap{margin-bottom:10px;}
   .history-entry{
     border:1.5px solid var(--border);
     border-radius:12px;
     padding:14px 16px;
-    margin-bottom:10px;
     display:flex;
     justify-content:space-between;
     align-items:center;
     gap:12px;
     flex-wrap:wrap;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
   }
+  .history-entry:hover{border-color:var(--brand);background:#f9f8ff;}
   .history-entry.pass{border-left:4px solid var(--pass);}
   .history-entry.fail{border-left:4px solid var(--fail);}
   .history-main{flex:1;min-width:180px;}
   .history-subject{font-weight:800;color:var(--brand-dark);font-size:0.95rem;}
   .history-meta{color:var(--muted);font-size:0.8rem;margin-top:2px;}
+  .history-expand-hint{font-size:0.78rem;font-weight:700;color:var(--brand-dark);margin-top:6px;}
   .history-score{
     text-align:right;
     min-width:90px;
@@ -99,6 +103,14 @@
   .history-score .hs-val.pass{color:var(--pass);}
   .history-score .hs-val.fail{color:var(--fail);}
   .history-score .hs-pct{font-size:0.78rem;color:var(--muted);}
+  .history-detail{
+    border:1.5px solid var(--border);
+    border-top:none;
+    border-radius:0 0 12px 12px;
+    padding:14px 16px;
+    margin-top:-10px;
+    background:#fbfaff;
+  }
 
   /* SUBJECT TABS */
   .tabbar{
@@ -1207,7 +1219,7 @@ let workData = [];
 
 /* Photo upload: read the chosen/captured image, downscale it so it doesn't
    blow up memory across 15 questions, and store it as a JPEG data URL. */
-function loadFileAsResizedDataURL(file, maxDim = 900, quality = 0.82) {
+function loadFileAsResizedDataURL(file, maxDim = 640, quality = 0.7) {
   return new Promise((resolve, reject) => {
     const reader = new FileReader();
     reader.onload = e => {
@@ -1290,11 +1302,18 @@ function loadHistory() {
   }
 }
 function saveHistoryList(list) {
-  try {
-    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 200)));
-  } catch (e) {
-    // Storage unavailable (private browsing, quota, etc.) -- fail silently,
-    // the exam itself still works fine without history.
+  // Entries now carry full per-question review data (incl. photos), so cap
+  // the list smaller than before, and if storage is still full, drop the
+  // oldest entries until it fits rather than losing today's result.
+  let trimmed = list.slice(0, 60);
+  while (trimmed.length >= 0) {
+    try {
+      localStorage.setItem(HISTORY_KEY, JSON.stringify(trimmed));
+      return;
+    } catch (e) {
+      if (trimmed.length === 0) return; // give up silently -- exam still works without history
+      trimmed = trimmed.slice(0, trimmed.length - 1);
+    }
   }
 }
 function addHistoryEntry(entry) {
@@ -1335,19 +1354,46 @@ function renderHistoryScreen() {
     return;
   }
   filtered.forEach(entry => {
+    const wrap = document.createElement('div');
+    wrap.className = 'history-item-wrap';
+
     const div = document.createElement('div');
     div.className = 'history-entry ' + (entry.passed ? 'pass' : 'fail');
     div.innerHTML = `
       <div class="history-main">
         <div class="history-subject">${escapeHtml(entry.subjectTitle)}</div>
         <div class="history-meta">${escapeHtml(entry.name || 'No name entered')} · ${formatHistoryDate(entry.timestamp)} · ${escapeHtml(entry.timeTaken)}</div>
+        <div class="history-expand-hint"><span class="hx-arrow">▸</span> Tap to see answers &amp; photos</div>
       </div>
       <div class="history-score">
         <div class="hs-val ${entry.passed ? 'pass' : 'fail'}">${entry.score}/${entry.total} ${entry.passed ? 'PASS' : 'FAIL'}</div>
         <div class="hs-pct">${entry.percent}%</div>
       </div>
     `;
-    historyList.appendChild(div);
+
+    const detail = document.createElement('div');
+    detail.className = 'history-detail';
+    detail.style.display = 'none';
+    let loaded = false;
+    const arrow = div.querySelector('.hx-arrow');
+
+    div.addEventListener('click', () => {
+      const opening = detail.style.display === 'none';
+      detail.style.display = opening ? 'block' : 'none';
+      arrow.textContent = opening ? '▾' : '▸';
+      if (opening && !loaded) {
+        loaded = true;
+        if (entry.questions && entry.questions.length) {
+          renderReviewItems(detail, entry.questions);
+        } else {
+          detail.innerHTML = '<div class="history-empty">Detailed answers weren\'t saved for this older result.</div>';
+        }
+      }
+    });
+
+    wrap.appendChild(div);
+    wrap.appendChild(detail);
+    historyList.appendChild(wrap);
   });
 }
 historyNameFilter.addEventListener('change', () => {
@@ -1589,6 +1635,8 @@ function finishExam(autoSubmitted) {
   document.getElementById('statCorrect').textContent = correctCount;
   document.getElementById('statWrong').textContent = wrongCount;
 
+  const reviewItems = buildReview();
+
   addHistoryEntry({
     subjectTitle: currentSubject.examTitle,
     name: name,
@@ -1597,10 +1645,9 @@ function finishExam(autoSubmitted) {
     percent: percent,
     passed: passed,
     timeTaken: formatDuration(elapsedSeconds) + (autoSubmitted ? ' (time up)' : ''),
-    timestamp: Date.now()
+    timestamp: Date.now(),
+    questions: reviewItems
   });
-
-  buildReview();
 }
 
 function formatDuration(totalSeconds) {
@@ -1610,38 +1657,52 @@ function formatDuration(totalSeconds) {
 }
 
 /* ---------------- REVIEW ---------------- */
-function buildReview() {
-  reviewArea.innerHTML = '';
-  reviewArea.style.display = 'none';
-  reviewBtn.textContent = 'View Answer Review ▾';
-  runtimeQuestions.forEach((q, i) => {
-    const userAns = answers[i];
-    const isCorrect = userAns === q.correct;
+/* Renders a list of {context, diagram, text, options, correct, userAnswer,
+   photo} review items into any container -- used for the just-finished
+   exam's review AND for re-opening a saved history entry later. */
+function renderReviewItems(container, items) {
+  container.innerHTML = '';
+  items.forEach((it, i) => {
+    const isCorrect = it.userAnswer === it.correct;
+    const yourAnsText = it.userAnswer === null || it.userAnswer === undefined ? 'Not answered' : it.options[it.userAnswer];
+    const hasPhoto = !!it.photo;
     const div = document.createElement('div');
     div.className = 'review-item ' + (isCorrect ? 'correct' : 'wrong');
-    const yourAnsText = userAns === null ? 'Not answered' : q.options[userAns];
-    const w = workData[i] || {};
-    const hasPhoto = !!w.photo;
     div.innerHTML = `
       <div class="review-head">
         <span>Question ${i + 1}</span>
         <span class="tag ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? 'CORRECT' : 'INCORRECT'}</span>
       </div>
-      <div class="review-q">${q.context ? escapeHtml(q.context) + '<br>' : ''}${escapeHtml(q.text)}</div>
-      ${q.diagram ? `<div class="q-diagram" style="display:flex;margin:10px 0;">${q.diagram}</div>` : ''}
+      <div class="review-q">${it.context ? escapeHtml(it.context) + '<br>' : ''}${escapeHtml(it.text)}</div>
+      ${it.diagram ? `<div class="q-diagram" style="display:flex;margin:10px 0;">${it.diagram}</div>` : ''}
       <div class="review-ans">
         <div class="your ${isCorrect ? 'ok' : ''}">Your answer: ${escapeHtml(yourAnsText)}</div>
-        ${!isCorrect ? `<div class="correctline">Correct answer: ${escapeHtml(q.options[q.correct])}</div>` : ''}
+        ${!isCorrect ? `<div class="correctline">Correct answer: ${escapeHtml(it.options[it.correct])}</div>` : ''}
       </div>
       ${hasPhoto ? `
       <div class="work-review">
         <div class="wr-label">Your working</div>
-        <img class="work-thumb" src="${w.photo}" alt="Your uploaded photo for question ${i + 1}">
+        <img class="work-thumb" src="${it.photo}" alt="Your uploaded photo for question ${i + 1}">
       </div>` : ''}
     `;
-    reviewArea.appendChild(div);
+    container.appendChild(div);
   });
-  renderMath(reviewArea);
+  renderMath(container);
+}
+function buildReview() {
+  const items = runtimeQuestions.map((q, i) => ({
+    context: q.context,
+    diagram: q.diagram,
+    text: q.text,
+    options: q.options,
+    correct: q.correct,
+    userAnswer: answers[i],
+    photo: (workData[i] && workData[i].photo) || null
+  }));
+  reviewArea.style.display = 'none';
+  reviewBtn.textContent = 'View Answer Review ▾';
+  renderReviewItems(reviewArea, items);
+  return items;
 }
 reviewBtn.addEventListener('click', () => {
   const visible = reviewArea.style.display === 'block';
