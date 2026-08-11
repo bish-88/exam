@@ -1,0 +1,1552 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Grade 8 Practice Exams — Mathematics &amp; Optional Mathematics</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<style>
+  :root{
+    --bg1:#eef2ff;
+    --bg2:#fdf2f8;
+    --ink:#1f2430;
+    --muted:#6b7280;
+    --card:#ffffff;
+    --brand:#5b4de0;
+    --brand-dark:#4638c2;
+    --pass:#16a34a;
+    --fail:#dc2626;
+    --warn:#f59e0b;
+    --border:#e5e7eb;
+    --radius:16px;
+    --shadow:0 10px 30px rgba(31,36,48,0.08);
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    font-family:'Segoe UI',Roboto,-apple-system,BlinkMacSystemFont,sans-serif;
+    background:linear-gradient(135deg,var(--bg1),var(--bg2));
+    color:var(--ink);
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    padding:24px 16px 60px;
+  }
+  .wrap{width:100%;max-width:880px;}
+  header.top{
+    position:relative;
+    text-align:center;
+    margin-bottom:16px;
+  }
+  header.top h1{
+    font-size:1.4rem;
+    margin:0 0 4px;
+    color:var(--brand-dark);
+  }
+  header.top p{
+    margin:0;
+    color:var(--muted);
+    font-size:0.9rem;
+  }
+  .home-btn{
+    position:absolute;
+    left:0;
+    top:2px;
+    background:#fff;
+    border:1.5px solid var(--border);
+    border-radius:999px;
+    padding:8px 16px;
+    font-size:0.85rem;
+    font-weight:700;
+    color:var(--brand-dark);
+    box-shadow:var(--shadow);
+  }
+  .home-btn:hover{border-color:var(--brand);background:#f6f5ff;}
+  @media (max-width:560px){
+    .home-btn{position:static;display:inline-flex;margin-bottom:10px;}
+  }
+
+  /* SUBJECT TABS */
+  .tabbar{
+    display:flex;
+    gap:10px;
+    justify-content:center;
+    margin-bottom:20px;
+    flex-wrap:wrap;
+  }
+  .tab-btn{
+    background:#fff;
+    border:1.5px solid var(--border);
+    border-radius:999px;
+    padding:10px 20px;
+    font-size:0.92rem;
+    font-weight:700;
+    color:var(--muted);
+    box-shadow:var(--shadow);
+    display:flex;
+    align-items:center;
+    gap:8px;
+  }
+  .tab-btn .tab-sub{
+    font-weight:600;
+    font-size:0.75rem;
+    background:#f1f0ff;
+    color:var(--brand-dark);
+    padding:2px 8px;
+    border-radius:999px;
+  }
+  .tab-btn.active{
+    border-color:var(--brand);
+    color:var(--brand-dark);
+    background:#f6f5ff;
+  }
+  .tab-btn.active .tab-sub{background:var(--brand);color:#fff;}
+
+  .badge-row{
+    display:flex;
+    justify-content:center;
+    gap:10px;
+    margin-top:12px;
+    flex-wrap:wrap;
+  }
+  .pill{
+    background:var(--card);
+    border:1px solid var(--border);
+    padding:6px 14px;
+    border-radius:999px;
+    font-size:0.85rem;
+    font-weight:600;
+    color:var(--brand-dark);
+    box-shadow:var(--shadow);
+  }
+  .card{
+    background:var(--card);
+    border-radius:var(--radius);
+    box-shadow:var(--shadow);
+    padding:28px;
+    margin-bottom:20px;
+  }
+  /* START SCREEN */
+  #startScreen h2{margin-top:0;font-size:1.05rem;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:0.04em;}
+  #startExamTitle{margin:0 0 2px;font-size:1.4rem;color:var(--brand-dark);}
+  #startExamSubtitle{margin:0 0 18px;color:var(--muted);font-size:0.9rem;}
+  #startScreen ul{color:var(--muted);line-height:1.7;padding-left:20px;}
+  .name-field{
+    margin:20px 0;
+  }
+  .name-field label{
+    display:block;
+    font-weight:600;
+    margin-bottom:6px;
+    font-size:0.9rem;
+  }
+  .name-field input{
+    width:100%;
+    padding:12px 14px;
+    border-radius:10px;
+    border:1.5px solid var(--border);
+    font-size:1rem;
+    outline:none;
+    transition:border-color .15s;
+  }
+  .name-field input:focus{border-color:var(--brand);}
+  button{
+    font-family:inherit;
+    cursor:pointer;
+  }
+  .btn{
+    background:var(--brand);
+    color:#fff;
+    border:none;
+    padding:13px 26px;
+    border-radius:10px;
+    font-size:1rem;
+    font-weight:700;
+    transition:background .15s, transform .1s;
+  }
+  .btn:hover{background:var(--brand-dark);}
+  .btn:active{transform:scale(0.98);}
+  .btn.secondary{
+    background:#fff;
+    color:var(--brand-dark);
+    border:1.5px solid var(--brand);
+  }
+  .btn.secondary:hover{background:#f2f0ff;}
+  .btn.ghost{
+    background:transparent;
+    color:var(--muted);
+    border:1.5px solid var(--border);
+  }
+  .btn:disabled{opacity:0.45;cursor:not-allowed;}
+
+  /* EXAM SCREEN */
+  #examScreen{display:none;}
+  .exam-subject-label{
+    text-align:center;
+    font-weight:800;
+    color:var(--brand-dark);
+    margin-bottom:10px;
+    font-size:1rem;
+  }
+  .exam-topbar{
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+    margin-bottom:16px;
+    flex-wrap:wrap;
+  }
+  .timer{
+    background:var(--card);
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:10px 18px;
+    font-weight:800;
+    font-size:1.1rem;
+    box-shadow:var(--shadow);
+    display:flex;
+    align-items:center;
+    gap:8px;
+    min-width:130px;
+    justify-content:center;
+  }
+  .timer.warn{color:var(--warn); border-color:var(--warn);}
+  .timer.danger{color:var(--fail); border-color:var(--fail); animation:pulse 1s infinite;}
+  @keyframes pulse{0%,100%{opacity:1;}50%{opacity:.55;}}
+  .progress-outer{
+    flex:1;
+    min-width:180px;
+    background:#e9e7fb;
+    border-radius:999px;
+    height:10px;
+    overflow:hidden;
+  }
+  .progress-inner{
+    height:100%;
+    background:linear-gradient(90deg,var(--brand),#9d8cff);
+    width:0%;
+    transition:width .25s;
+  }
+  .q-palette{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    margin-bottom:18px;
+  }
+  .q-dot{
+    width:34px;
+    height:34px;
+    border-radius:8px;
+    border:1.5px solid var(--border);
+    background:#fff;
+    display:flex;
+    align-items:center;
+    justify-content:center;
+    font-size:0.8rem;
+    font-weight:700;
+    color:var(--muted);
+  }
+  .q-dot.answered{background:#e6f7ec;border-color:#22c55e;color:#15803d;}
+  .q-dot.current{background:var(--brand);border-color:var(--brand);color:#fff;}
+  .q-header{
+    display:flex;
+    justify-content:space-between;
+    align-items:baseline;
+    margin-bottom:6px;
+  }
+  .q-header .qnum{font-weight:800;color:var(--brand-dark);}
+  .q-header .qmark{font-size:0.85rem;color:var(--muted);}
+  .q-context{
+    background:#f6f5ff;
+    border-left:4px solid var(--brand);
+    padding:10px 14px;
+    border-radius:8px;
+    font-size:0.9rem;
+    color:#3d3560;
+    margin-bottom:14px;
+  }
+  .q-diagram{
+    display:flex;
+    justify-content:center;
+    margin-bottom:16px;
+  }
+  .q-diagram svg{
+    width:100%;
+    max-width:360px;
+    height:auto;
+  }
+  .q-text{
+    font-size:1.08rem;
+    font-weight:600;
+    margin-bottom:18px;
+    line-height:1.5;
+  }
+  .work-area{
+    border:1.5px dashed #c9c4f2;
+    border-radius:14px;
+    padding:14px 16px 16px;
+    margin-bottom:20px;
+    background:#fbfaff;
+  }
+  .work-area-label{
+    font-size:0.85rem;
+    font-weight:700;
+    color:var(--brand-dark);
+    margin-bottom:2px;
+  }
+  .work-area-hint{
+    font-size:0.78rem;
+    color:var(--muted);
+    margin-bottom:10px;
+  }
+  .canvas-toolbar{
+    display:flex;
+    align-items:center;
+    gap:8px;
+    margin-bottom:8px;
+    flex-wrap:wrap;
+  }
+  .tool-btn{
+    background:#fff;
+    border:1.5px solid var(--border);
+    border-radius:8px;
+    padding:6px 12px;
+    font-size:0.82rem;
+    font-weight:700;
+    color:var(--muted);
+  }
+  .tool-btn.active{border-color:var(--brand);color:var(--brand-dark);background:#f0eeff;}
+  .tool-btn.clear-btn{color:var(--fail);border-color:#fecaca;}
+  .tool-btn.clear-btn:hover{background:#fff1f1;}
+  #uploadPhotoLabel{margin-left:auto;cursor:pointer;}
+  .work-canvas{
+    display:block;
+    width:100%;
+    height:220px;
+    background:#fff;
+    border:1.5px solid var(--border);
+    border-radius:10px;
+    touch-action:none;
+    cursor:crosshair;
+  }
+  .photo-preview-wrap{
+    margin-top:12px;
+    padding:12px;
+    background:#fff;
+    border:1.5px solid var(--border);
+    border-radius:10px;
+  }
+  .photo-preview-label{font-size:0.8rem;font-weight:700;color:var(--muted);margin-bottom:8px;}
+  .photo-preview-img{
+    display:block;
+    max-width:100%;
+    max-height:320px;
+    border-radius:8px;
+    border:1px solid var(--border);
+    margin-bottom:10px;
+  }
+  .work-review{
+    margin-top:10px;
+    padding:10px 12px;
+    background:#f6f5ff;
+    border-radius:10px;
+    border:1px solid #e5e2fb;
+  }
+  .work-review .wr-label{font-size:0.78rem;font-weight:700;color:var(--brand-dark);margin-bottom:6px;}
+  .work-review pre{
+    white-space:pre-wrap;
+    word-break:break-word;
+    font-family:inherit;
+    font-size:0.85rem;
+    margin:0 0 8px;
+    color:#3d3560;
+  }
+  .work-review .work-thumb{
+    max-width:260px;
+    width:100%;
+    border:1px solid var(--border);
+    border-radius:8px;
+    background:#fff;
+    display:block;
+  }
+  .options{display:flex;flex-direction:column;gap:10px;}
+  .option{
+    display:flex;
+    align-items:flex-start;
+    gap:12px;
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    padding:12px 14px;
+    cursor:pointer;
+    transition:border-color .15s, background .15s;
+  }
+  .option:hover{border-color:var(--brand);background:#f9f8ff;}
+  .option.selected{border-color:var(--brand);background:#efeaff;}
+  .option input{margin-top:3px;accent-color:var(--brand);width:16px;height:16px;flex:none;}
+  .option .opt-text{font-size:0.98rem;line-height:1.4;}
+  .nav-row{
+    display:flex;
+    justify-content:space-between;
+    margin-top:22px;
+    gap:10px;
+    flex-wrap:wrap;
+  }
+  .nav-row .right-group{display:flex;gap:10px;}
+
+  /* RESULTS SCREEN */
+  #resultScreen{display:none;}
+  .result-hero{
+    text-align:center;
+    padding:10px 10px 26px;
+  }
+  .result-subject-label{
+    font-weight:700;
+    color:var(--muted);
+    font-size:0.85rem;
+    text-transform:uppercase;
+    letter-spacing:0.04em;
+    margin-bottom:10px;
+  }
+  .result-badge{
+    display:inline-block;
+    padding:10px 28px;
+    border-radius:999px;
+    font-weight:800;
+    font-size:1.3rem;
+    letter-spacing:0.5px;
+    margin-bottom:14px;
+  }
+  .result-badge.pass{background:#dcfce7;color:var(--pass);}
+  .result-badge.fail{background:#fee2e2;color:var(--fail);}
+  .stat-grid{
+    display:grid;
+    grid-template-columns:repeat(auto-fit,minmax(130px,1fr));
+    gap:14px;
+    margin-top:10px;
+  }
+  .stat-box{
+    background:#faf9ff;
+    border:1px solid var(--border);
+    border-radius:12px;
+    padding:16px 10px;
+    text-align:center;
+  }
+  .stat-box .val{font-size:1.4rem;font-weight:800;color:var(--brand-dark);}
+  .stat-box .lbl{font-size:0.78rem;color:var(--muted);margin-top:4px;}
+  .review-item{
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:12px;
+  }
+  .review-item.correct{border-color:#bbf7d0;background:#f5fdf8;}
+  .review-item.wrong{border-color:#fecaca;background:#fff7f6;}
+  .review-head{display:flex;justify-content:space-between;gap:10px;font-weight:700;font-size:0.9rem;margin-bottom:8px;}
+  .tag{font-size:0.75rem;font-weight:800;padding:2px 10px;border-radius:999px;}
+  .tag.correct{background:#dcfce7;color:var(--pass);}
+  .tag.wrong{background:#fee2e2;color:var(--fail);}
+  .review-q{font-weight:600;margin-bottom:8px;}
+  .review-ans{font-size:0.9rem;line-height:1.6;}
+  .review-ans .your{color:var(--fail);}
+  .review-ans .your.ok{color:var(--pass);}
+  .review-ans .correctline{color:var(--pass);}
+  footer{
+    text-align:center;
+    color:var(--muted);
+    font-size:0.78rem;
+    margin-top:10px;
+  }
+  @media (max-width:520px){
+    .card{padding:18px;}
+    .exam-topbar{flex-direction:column;align-items:stretch;}
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <button class="home-btn" id="homeBtn" title="Go home">🏠 Home</button>
+    <h1>Grade 8 Practice Exams</h1>
+    <p>The Leading Maths &amp; Infinity Optional Mathematics · Book 8</p>
+  </header>
+
+  <div class="tabbar" id="subjectTabs">
+    <button class="tab-btn active" data-key="math">Maths</button>
+    <button class="tab-btn" data-key="optmath">Optional Mathematics</button>
+  </div>
+
+  <!-- START SCREEN -->
+  <div class="card" id="startScreen">
+    <h2>Before you begin</h2>
+    <h3 id="startExamTitle"></h3>
+    <p id="startExamSubtitle"></p>
+    <div class="badge-row">
+      <span class="pill" id="badgeFM"></span>
+      <span class="pill" id="badgeTime"></span>
+      <span class="pill" id="badgePass"></span>
+    </div>
+    <ul id="startInstructions"></ul>
+    <div class="name-field">
+      <label for="studentName">Student name (optional)</label>
+      <input type="text" id="studentName" placeholder="e.g. Bishesta" value="Bishesta" maxlength="40">
+    </div>
+    <button class="btn" id="startBtn">Start Exam ▶</button>
+  </div>
+
+  <!-- EXAM SCREEN -->
+  <div id="examScreen">
+    <div class="exam-subject-label" id="examSubjectLabel"></div>
+    <div class="exam-topbar">
+      <div class="timer" id="timerBox">⏱ 30:00</div>
+      <div class="progress-outer"><div class="progress-inner" id="progressBar"></div></div>
+    </div>
+    <div class="q-palette" id="qPalette"></div>
+    <div class="card">
+      <div class="q-header">
+        <span class="qnum" id="qNumLabel">Question 1 of 15</span>
+        <span class="qmark" id="qMarkLabel">1 mark</span>
+      </div>
+      <div class="q-context" id="qContext" style="display:none;"></div>
+      <div class="q-diagram" id="qDiagram" style="display:none;"></div>
+      <div class="q-text" id="qText"></div>
+
+      <div class="work-area">
+        <div class="work-area-label">✏️ Show your work</div>
+        <div class="work-area-hint">Draw your working below, or upload a photo of it if you solved it on paper — whichever is easier. Not auto-graded, but it's saved so it can be checked after you submit.</div>
+        <div class="canvas-toolbar">
+          <button type="button" class="tool-btn active" id="toolPenBtn">✏️ Pen</button>
+          <button type="button" class="tool-btn" id="toolEraserBtn">🧽 Eraser</button>
+          <label class="tool-btn" id="uploadPhotoLabel" for="workPhotoInput">📷 Upload Photo</label>
+          <input type="file" id="workPhotoInput" accept="image/*" capture="environment" style="display:none;">
+          <button type="button" class="tool-btn clear-btn" id="clearCanvasBtn">Clear Drawing</button>
+        </div>
+        <canvas class="work-canvas" id="workCanvas" width="700" height="260"></canvas>
+        <div class="photo-preview-wrap" id="photoPreviewWrap" style="display:none;">
+          <div class="photo-preview-label">Uploaded photo:</div>
+          <img id="photoPreviewImg" class="photo-preview-img" alt="Uploaded working photo">
+          <button type="button" class="tool-btn clear-btn" id="removePhotoBtn">Remove Photo</button>
+        </div>
+      </div>
+
+      <div class="options" id="qOptions"></div>
+      <div class="nav-row">
+        <button class="btn ghost" id="prevBtn">◀ Previous</button>
+        <div class="right-group">
+          <button class="btn secondary" id="nextBtn">Next ▶</button>
+          <button class="btn" id="submitBtn" style="display:none;background:var(--pass);">Submit Exam ✔</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- RESULT SCREEN -->
+  <div id="resultScreen">
+    <div class="card result-hero">
+      <div class="result-subject-label" id="resultSubjectLabel"></div>
+      <div id="resultBadge" class="result-badge">PASS</div>
+      <h2 id="resultName" style="margin:6px 0 2px;"></h2>
+      <div class="stat-grid">
+        <div class="stat-box"><div class="val" id="statScore">-</div><div class="lbl">Score</div></div>
+        <div class="stat-box"><div class="val" id="statPercent">-</div><div class="lbl">Percentage</div></div>
+        <div class="stat-box"><div class="val" id="statTime">-</div><div class="lbl">Time Taken</div></div>
+        <div class="stat-box"><div class="val" id="statCorrect">-</div><div class="lbl">Correct</div></div>
+        <div class="stat-box"><div class="val" id="statWrong">-</div><div class="lbl">Incorrect</div></div>
+      </div>
+      <div style="margin-top:22px;display:flex;gap:12px;justify-content:center;flex-wrap:wrap;">
+        <button class="btn" id="retakeBtn">Retake Exam ↻</button>
+        <button class="btn secondary" id="reviewBtn">View Answer Review ▾</button>
+      </div>
+    </div>
+    <div id="reviewArea" style="display:none;"></div>
+  </div>
+
+  <footer>Practice exams generated from "The Leading Maths – 8" (Sets) and "Infinity Optional Mathematics – Book 8" (Relation) · For personal study use.</footer>
+</div>
+
+<script>
+/* ==================================================================
+   SVG DIAGRAM GENERATORS
+   Used only for the diagram-based questions in the source books
+   (Venn diagrams, arrow diagrams, Cartesian coordinate grids).
+   Everything else is plain text + KaTeX for math notation.
+   ================================================================== */
+let svgIdCounter = 0;
+
+function mkArrowSVG(leftLabels, rightLabels, pairs, opts = {}) {
+  const leftName = opts.leftName || 'A';
+  const rightName = opts.rightName || 'B';
+  const spacing = 44;
+  const topPad = 58;
+  const n = Math.max(leftLabels.length, rightLabels.length);
+  const height = topPad + (n - 1) * spacing + 46;
+  const leftX = 100, rightX = 280, width = 380;
+  const leftYs = leftLabels.map((_, i) => topPad + i * spacing);
+  const rightYs = rightLabels.map((_, i) => topPad + i * spacing);
+  const nodeW = s => Math.max(40, s.length * 7.5 + 18);
+  const leftMaxW = Math.max(...leftLabels.map(nodeW));
+  const rightMaxW = Math.max(...rightLabels.map(nodeW));
+  const markerId = 'arrowhead-' + (svgIdCounter++);
+
+  const leftBgW = leftMaxW + 16, rightBgW = rightMaxW + 16;
+  const leftBgH = (leftLabels.length - 1) * spacing + 58;
+  const rightBgH = (rightLabels.length - 1) * spacing + 58;
+
+  const leftBg = `<rect x="${leftX - leftBgW / 2}" y="${topPad - 34}" width="${leftBgW}" height="${leftBgH}" rx="${leftBgW / 2}" fill="#fbcfe8" fill-opacity="0.3" stroke="#db2777" stroke-width="1.4"/>`;
+  const rightBg = `<rect x="${rightX - rightBgW / 2}" y="${topPad - 34}" width="${rightBgW}" height="${rightBgH}" rx="${rightBgW / 2}" fill="#bfdbfe" fill-opacity="0.3" stroke="#2563eb" stroke-width="1.4"/>`;
+
+  const arrows = pairs.map(([li, ri]) => {
+    const x1 = leftX + nodeW(leftLabels[li]) / 2;
+    const x2 = rightX - nodeW(rightLabels[ri]) / 2;
+    return `<line x1="${x1}" y1="${leftYs[li]}" x2="${x2}" y2="${rightYs[ri]}" stroke="#5b4de0" stroke-width="1.4" opacity="0.85" marker-end="url(#${markerId})"/>`;
+  }).join('');
+
+  const mkNode = (label, cx, cy, stroke) => {
+    const w = nodeW(label);
+    return `<rect x="${cx - w / 2}" y="${cy - 13}" width="${w}" height="26" rx="13" fill="#fff" stroke="${stroke}" stroke-width="1.4"/><text x="${cx}" y="${cy + 4}" font-size="11.5" font-weight="700" text-anchor="middle" fill="#1f2430">${label}</text>`;
+  };
+  const leftNodes = leftLabels.map((l, i) => mkNode(l, leftX, leftYs[i], '#db2777')).join('');
+  const rightNodes = rightLabels.map((l, i) => mkNode(l, rightX, rightYs[i], '#2563eb')).join('');
+
+  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Arrow diagram from ${leftName} to ${rightName}">
+    <defs><marker id="${markerId}" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse"><path d="M0,0 L10,5 L0,10 z" fill="#5b4de0"/></marker></defs>
+    ${leftBg}${rightBg}
+    <text x="${leftX}" y="${topPad - 44}" font-size="14" font-weight="800" text-anchor="middle" fill="#db2777">${leftName}</text>
+    <text x="${rightX}" y="${topPad - 44}" font-size="14" font-weight="800" text-anchor="middle" fill="#2563eb">${rightName}</text>
+    ${arrows}
+    ${leftNodes}
+    ${rightNodes}
+  </svg>`;
+}
+
+function mkGridSVG(points, opts = {}) {
+  const max = opts.max || 6;
+  const pad = 36;
+  const size = 220;
+  const scale = size / max;
+  const width = pad * 2 + size + 20;
+  const height = pad * 2 + size + 10;
+  const ox = pad;
+  const oy = height - pad;
+  const markerId = 'gridarrow-' + (svgIdCounter++);
+  let gridLines = '';
+  for (let i = 0; i <= max; i++) {
+    const gx = ox + i * scale;
+    const gy = oy - i * scale;
+    gridLines += `<line x1="${gx}" y1="${pad}" x2="${gx}" y2="${oy}" stroke="#e5e7eb" stroke-width="1"/>`;
+    gridLines += `<line x1="${ox}" y1="${gy}" x2="${ox + size}" y2="${gy}" stroke="#e5e7eb" stroke-width="1"/>`;
+    if (i > 0) {
+      gridLines += `<text x="${gx}" y="${oy + 16}" font-size="10" text-anchor="middle" fill="#6b7280">${i}</text>`;
+      gridLines += `<text x="${ox - 8}" y="${gy + 4}" font-size="10" text-anchor="end" fill="#6b7280">${i}</text>`;
+    }
+  }
+  const axisLines = `
+    <line x1="${ox}" y1="${oy}" x2="${ox + size + 10}" y2="${oy}" stroke="#1f2430" stroke-width="1.6" marker-end="url(#${markerId})"/>
+    <line x1="${ox}" y1="${oy}" x2="${ox}" y2="${pad - 10}" stroke="#1f2430" stroke-width="1.6" marker-end="url(#${markerId})"/>
+    <text x="${ox + size + 16}" y="${oy + 4}" font-size="12" font-weight="700" fill="#1f2430">X</text>
+    <text x="${ox - 4}" y="${pad - 14}" font-size="12" font-weight="700" fill="#1f2430">Y</text>
+    <text x="${ox - 8}" y="${oy + 16}" font-size="10" text-anchor="end" fill="#6b7280">0</text>
+  `;
+  const dots = points.map(p => {
+    const px = ox + p.x * scale;
+    const py = oy - p.y * scale;
+    const lbl = p.label || `(${p.x},${p.y})`;
+    return `<circle cx="${px}" cy="${py}" r="4.5" fill="#5b4de0" stroke="#fff" stroke-width="1.5"/><text x="${px + 8}" y="${py - 8}" font-size="10.5" font-weight="700" fill="#4638c2">${lbl}</text>`;
+  }).join('');
+  return `<svg viewBox="0 0 ${width} ${height}" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Cartesian coordinate grid">
+    <defs><marker id="${markerId}" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto"><path d="M0,0 L10,5 L0,10 z" fill="#1f2430"/></marker></defs>
+    ${gridLines}
+    ${axisLines}
+    ${dots}
+  </svg>`;
+}
+
+/* Venn diagrams for the Sets chapter (matching the textbook figures) */
+const DIAGRAM_MN = `
+<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Venn diagram of sets M and N">
+  <rect x="15" y="15" width="370" height="190" rx="10" fill="#fbfaff" stroke="#c9c4f2" stroke-width="2"/>
+  <text x="355" y="34" font-size="16" font-weight="700" fill="#5b4de0">U</text>
+  <circle cx="155" cy="112" r="78" fill="#fbcfe8" fill-opacity="0.55" stroke="#db2777" stroke-width="2"/>
+  <circle cx="255" cy="112" r="78" fill="#bfdbfe" fill-opacity="0.55" stroke="#2563eb" stroke-width="2"/>
+  <text x="95" y="55" font-size="18" font-weight="700" fill="#db2777">M</text>
+  <text x="300" y="55" font-size="18" font-weight="700" fill="#2563eb">N</text>
+  <text x="120" y="100" font-size="17" font-weight="700" fill="#1f2430">b</text>
+  <text x="120" y="140" font-size="17" font-weight="700" fill="#1f2430">c</text>
+  <text x="205" y="118" font-size="17" font-weight="700" fill="#1f2430">a</text>
+  <text x="292" y="118" font-size="17" font-weight="700" fill="#1f2430">d</text>
+</svg>`;
+
+const DIAGRAM_AB = `
+<svg viewBox="0 0 400 220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Venn diagram of sets A and B">
+  <rect x="15" y="15" width="370" height="190" rx="10" fill="#fbfaff" stroke="#c9c4f2" stroke-width="2"/>
+  <text x="355" y="34" font-size="16" font-weight="700" fill="#5b4de0">U</text>
+  <circle cx="150" cy="118" r="82" fill="#bbf7d0" fill-opacity="0.5" stroke="#16a34a" stroke-width="2"/>
+  <circle cx="262" cy="118" r="82" fill="#bfdbfe" fill-opacity="0.5" stroke="#2563eb" stroke-width="2"/>
+  <text x="85" y="55" font-size="18" font-weight="700" fill="#16a34a">A</text>
+  <text x="310" y="55" font-size="18" font-weight="700" fill="#2563eb">B</text>
+  <text x="95" y="90" font-size="16" font-weight="700" fill="#1f2430">2</text>
+  <text x="90" y="125" font-size="16" font-weight="700" fill="#1f2430">10</text>
+  <text x="95" y="160" font-size="16" font-weight="700" fill="#1f2430">8</text>
+  <text x="196" y="95" font-size="16" font-weight="700" fill="#1f2430">4</text>
+  <text x="200" y="125" font-size="16" font-weight="700" fill="#1f2430">7</text>
+  <text x="196" y="155" font-size="16" font-weight="700" fill="#1f2430">3</text>
+  <text x="313" y="90" font-size="16" font-weight="700" fill="#1f2430">9</text>
+  <text x="313" y="125" font-size="16" font-weight="700" fill="#1f2430">6</text>
+  <text x="308" y="160" font-size="16" font-weight="700" fill="#1f2430">11</text>
+  <text x="355" y="190" font-size="16" font-weight="700" fill="#1f2430">12</text>
+</svg>`;
+
+/* ==================================================================
+   QUESTION DATA — MATHEMATICS (SETS)
+   Transcribed from "The Leading Maths - 8", Confidence Level Test I
+   ================================================================== */
+const QUESTIONS_MATH = [
+  {
+    context: "Q1. M = {prime numbers less than 10} and N = {odd numbers less than 10}.",
+    text: "(a) What is the relation between sets M and N?",
+    options: [
+      "Overlapping (intersecting) sets — they share common elements but neither contains the other fully",
+      "Disjoint sets — they have no common element",
+      "Equal sets — they have exactly the same elements",
+      "Equivalent sets — same number of elements, but not the same elements"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q1. M = {2, 3, 5, 7} (prime numbers less than 10).",
+    text: "(b) How many improper subsets can be made from set M?",
+    options: ["1", "4", "15", "16"],
+    correct: 0
+  },
+  {
+    context: "Q1. N = {1, 3, 5, 7, 9} (odd numbers less than 10).",
+    text: "(c) How many proper subsets can be made from set N?",
+    options: ["31", "32", "16", "15"],
+    correct: 0
+  },
+  {
+    context: "Q2. P = a set of even numbers between 2 and 10 = {4, 6, 8}. Q = a set of prime numbers up to 6 = {2, 3, 5}.",
+    text: "(a) Are the sets P and Q disjoint sets?",
+    options: [
+      "Yes — P and Q have no common element",
+      "No — P and Q share the element 2",
+      "No — P and Q are equal sets",
+      "Cannot be determined"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q2. Q = {2, 3, 5}.",
+    text: "(b) Which of the following is the complete, correct list of proper subsets of Q?",
+    options: [
+      "{ }, {2}, {3}, {5}, {2,3}, {2,5}, {3,5}",
+      "{ }, {2}, {3}, {5}, {2,3}, {2,5}, {3,5}, {2,3,5}",
+      "{2}, {3}, {5}, {2,3}, {2,5}, {3,5}",
+      "{2}, {3}, {5}"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q2. P = {4, 6, 8}, Q = {2, 3, 5}. The improper subset of a set is the set itself.",
+    text: "(c) Are the improper subsets of P and Q equivalent?",
+    options: [
+      "Yes — both improper subsets (P itself and Q itself) have 3 elements each, so they are equivalent",
+      "No — P and Q don't have the same elements, so they can't be equivalent",
+      "Yes — because P and Q are disjoint sets",
+      "No — equivalence only applies to equal sets"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q3. A Venn diagram shows set M and set N, with one element common to both.",
+    diagram: DIAGRAM_MN,
+    text: "(a) What is the definition of a subset?",
+    options: [
+      "Set A is a subset of set B if every element of A is also an element of B",
+      "Set A is a subset of set B if A and B have no common elements",
+      "Set A is a subset of set B if A has more elements than B",
+      "Set A is a subset of set B only if A and B are equal"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q3. From the diagram, M = {a, b, c}.",
+    diagram: DIAGRAM_MN,
+    text: "(b) How many proper subsets and how many improper subsets can be made from set M?",
+    options: [
+      "7 proper subsets, 1 improper subset",
+      "8 proper subsets, 1 improper subset",
+      "6 proper subsets, 2 improper subsets",
+      "3 proper subsets, 1 improper subset"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q3. From the diagram, M = {a, b, c} and N = {a, d}.",
+    diagram: DIAGRAM_MN,
+    text: "(c) What is the common element of set M and set N?",
+    options: ["a", "b", "c", "d"],
+    correct: 0
+  },
+  {
+    context: "Q4. A Venn diagram shows sets A and B inside universal set U.",
+    diagram: DIAGRAM_AB,
+    text: "(a) Which correctly lists sets A and B, and identifies their relation?",
+    options: [
+      "A = {2,3,4,7,8,10}, B = {3,4,6,7,9,11} — overlapping sets (common elements 3, 4, 7)",
+      "A = {2,3,4,7,8,10}, B = {3,4,6,7,9,11} — disjoint sets",
+      "A = {2,8,10}, B = {6,9,11} — overlapping sets",
+      "A = {2,3,4,7,8,10,12}, B = {3,4,6,7,9,11,12} — overlapping sets"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q4. From the diagram, A = {2, 3, 4, 7, 8, 10} (6 elements).",
+    diagram: DIAGRAM_AB,
+    text: "(b) How many proper subsets can be made from set A?",
+    options: ["63", "64", "32", "31"],
+    correct: 0
+  },
+  {
+    context: "Q4. From the diagram, A = {2,3,4,7,8,10}, B = {3,4,6,7,9,11}.",
+    diagram: DIAGRAM_AB,
+    text: "(c) Which set is a subset of both A and B?",
+    options: [
+      "{3, 4, 7}",
+      "{2, 10, 8}",
+      "{9, 6, 11}",
+      "{2,3,4,6,7,8,9,10,11}"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q5. U = {whole numbers less than 7} = {0,1,2,3,4,5,6}. P = {prime numbers in U}, C = {composite numbers in U}.",
+    text: "(a) Which correctly lists P and C, and explains why they are disjoint sets?",
+    options: [
+      "P = {2, 3, 5}, C = {4, 6} — disjoint because they share no common element",
+      "P = {2, 3, 5}, C = {4, 6} — overlapping because 6 is close to 5",
+      "P = {0, 1, 2, 3, 5}, C = {4, 6} — disjoint sets",
+      "P = {2, 3, 5}, C = {0, 1, 4, 6} — disjoint sets"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q5. C = {4, 6}.",
+    text: "(b) How many proper subsets can be made from C, and what are they?",
+    options: [
+      "3 — { }, {4}, {6}",
+      "4 — { }, {4}, {6}, {4,6}",
+      "2 — {4}, {6}",
+      "1 — { } only"
+    ],
+    correct: 0
+  },
+  {
+    context: "Q5. P = {2, 3, 5}, C = {4, 6}.",
+    text: "(c) Is there at least one common proper subset of P and C?",
+    options: [
+      "Yes — the empty set { } is a proper subset of both P and C",
+      "No — P and C share no elements, so they can't share a subset",
+      "Yes — {2} is common to both",
+      "No — proper subsets don't exist for disjoint sets"
+    ],
+    correct: 0
+  }
+];
+
+/* ==================================================================
+   QUESTION DATA — OPTIONAL MATHEMATICS (RELATION)
+   Compiled from "Infinity Optional Mathematics - Book 8", Unit 1:
+   Relation — 1.1 Order Pair and 1.2 Cartesian Product (worked
+   examples + Exercise 1.1 / Exercise 1.2). Unit 1 has no printed
+   timed test in the source, so this set mirrors the Sets exam
+   format using the exercise questions directly.
+   ================================================================== */
+const QUESTIONS_OPTMATH = [
+  {
+    context: "Order pairs are used to represent two related values in a fixed order, such as a point's coordinates.",
+    text: "What is an ordered pair?",
+    options: [
+      "A set containing two elements written in a fixed order, separated by a comma and enclosed in brackets — e.g. $(2, 3)$",
+      "A set of two elements where the order does not matter — e.g. $\\{2, 3\\}$",
+      "A pair of sets that share no common elements",
+      "Any two numbers added together"
+    ],
+    correct: 0
+  },
+  {
+    context: "Consider the ordered pair $(9,\\ -1)$.",
+    text: "What are the abscissa and ordinate of this ordered pair?",
+    options: [
+      "Abscissa = 9, Ordinate = −1",
+      "Abscissa = −1, Ordinate = 9",
+      "Abscissa = 9, Ordinate = 9",
+      "Abscissa = −1, Ordinate = −1"
+    ],
+    correct: 0
+  },
+  {
+    context: "Two ordered pairs are equal only if their corresponding components (first with first, second with second) are equal.",
+    diagram: mkGridSVG([{ x: 6, y: 8, label: '(6,8)' }], { max: 9 }),
+    text: "Which pair of ordered pairs below is equal?",
+    options: [
+      "$(2, 5)$ and $(5, 2)$",
+      "$(7, 3)$ and $(3, 7)$",
+      "$(6, 8)$ and $(5+1,\\ 10-2)$",
+      "$(4, 1)$ and $(1, 4)$"
+    ],
+    correct: 2
+  },
+  {
+    context: "Solve for $x$ and $y$.",
+    text: "If $(x,\\ 5) = (2,\\ y)$, find $x$ and $y$.",
+    options: [
+      "$x = 2$, $y = 5$",
+      "$x = 5$, $y = 2$",
+      "$x = 2$, $y = 2$",
+      "$x = 5$, $y = 5$"
+    ],
+    correct: 0
+  },
+  {
+    context: "Solve for $x$ and $y$.",
+    text: "If $(5x - 3,\\ x + y) = (2,\\ -6)$, find $x$ and $y$.",
+    options: [
+      "$x = 1$, $y = -7$",
+      "$x = 1$, $y = -5$",
+      "$x = -1$, $y = -7$",
+      "$x = 2$, $y = -8$"
+    ],
+    correct: 0
+  },
+  {
+    context: "$P = \\{5, 6\\}$.",
+    text: "Which set correctly lists all possible ordered pairs formed from set $P$ (i.e. $P \\times P$)?",
+    options: [
+      "$\\{(5,5), (5,6), (6,5), (6,6)\\}$",
+      "$\\{(5,6), (6,5)\\}$",
+      "$\\{(5,5), (6,6)\\}$",
+      "$\\{(5,6)\\}$"
+    ],
+    correct: 0
+  },
+  {
+    context: "The Cartesian product of two sets A and B is the set of all possible ordered pairs $(a, b)$ such that $a \\in A$ and $b \\in B$.",
+    text: "How is the Cartesian product of sets A and B written, and what does it mean?",
+    options: [
+      "$A \\times B$ — every element of A paired with every element of B, in that order",
+      "$A \\cup B$ — all elements that belong to either A or B",
+      "$A \\cap B$ — elements common to both A and B",
+      "$A - B$ — elements in A that are not in B"
+    ],
+    correct: 0
+  },
+  {
+    context: "$A = \\{1, 2\\}$ and $B = \\{3, 4\\}$.",
+    diagram: mkArrowSVG(['1', '2'], ['3', '4'], [[0, 0], [0, 1], [1, 0], [1, 1]], { leftName: 'A', rightName: 'B' }),
+    text: "Which of the following is $A \\times B$?",
+    options: [
+      "$\\{(1,3), (1,4), (2,3), (2,4)\\}$",
+      "$\\{(3,1), (3,2), (4,1), (4,2)\\}$",
+      "$\\{(1,3), (2,4)\\}$",
+      "$\\{(1,1), (2,2), (3,3), (4,4)\\}$"
+    ],
+    correct: 0
+  },
+  {
+    context: "$A = \\{1, 2\\}$ and $B = \\{3, 4\\}$.",
+    text: "Which of the following is $B \\times A$?",
+    options: [
+      "$\\{(3,1), (3,2), (4,1), (4,2)\\}$",
+      "$\\{(1,3), (1,4), (2,3), (2,4)\\}$",
+      "$\\{(3,4), (4,3)\\}$",
+      "$\\{(1,2), (3,4)\\}$"
+    ],
+    correct: 0
+  },
+  {
+    context: "The graph below shows the ordered pairs of $A \\times B$ for $A = \\{1,2\\}$, $B = \\{3,4\\}$.",
+    diagram: mkGridSVG([{ x: 1, y: 3 }, { x: 1, y: 4 }, { x: 2, y: 3 }, { x: 2, y: 4 }], { max: 5 }),
+    text: "Which set of ordered pairs is plotted on this graph?",
+    options: [
+      "$\\{(1,3), (1,4), (2,3), (2,4)\\}$",
+      "$\\{(3,1), (4,1), (3,2), (4,2)\\}$",
+      "$\\{(1,1), (2,2), (3,3), (4,4)\\}$",
+      "$\\{(1,2), (2,1), (3,4), (4,3)\\}$"
+    ],
+    correct: 0
+  },
+  {
+    context: "$A \\times B = \\{(1,2), (1,5), (2,2), (2,5), (3,2), (3,5)\\}$.",
+    text: "Which sets A and B produce this Cartesian product?",
+    options: [
+      "$A = \\{1, 2, 3\\}$, $B = \\{2, 5\\}$",
+      "$A = \\{2, 5\\}$, $B = \\{1, 2, 3\\}$",
+      "$A = \\{1, 2, 3, 5\\}$, $B = \\{2\\}$",
+      "$A = \\{2\\}$, $B = \\{1, 2, 3, 5\\}$"
+    ],
+    correct: 0
+  },
+  {
+    context: "$A = \\{1, 2\\}$ and $B = \\{3\\}$.",
+    text: "How many ordered pairs are in $A \\times B$, $B \\times A$, $A \\times A$, and $B \\times B$ respectively?",
+    options: [
+      "2, 2, 4, 1",
+      "2, 2, 2, 2",
+      "1, 1, 4, 1",
+      "2, 1, 4, 1"
+    ],
+    correct: 0
+  },
+  {
+    context: "$P = \\{p, q\\}$ and $Q = \\{a, b\\}$.",
+    text: "Is $P \\times Q$ equal to $Q \\times P$?",
+    options: [
+      "No — because $(p,a) \\neq (a,p)$, order matters in an ordered pair",
+      "Yes — both contain the same 4 ordered pairs",
+      "Yes — because P and Q have the same number of elements",
+      "No — because P and Q are disjoint sets"
+    ],
+    correct: 0
+  },
+  {
+    context: "$A = \\{1, 2\\}$ and $B = \\{-2, 3\\}$.",
+    text: "Which of the following is $A \\times B$?",
+    options: [
+      "$\\{(1,-2), (1,3), (2,-2), (2,3)\\}$",
+      "$\\{(-2,1), (-2,2), (3,1), (3,2)\\}$",
+      "$\\{(1,3), (2,-2)\\}$",
+      "$\\{(1,1), (2,2), (-2,-2), (3,3)\\}$"
+    ],
+    correct: 0
+  },
+  {
+    context: "$Y = \\{\\text{Krishna}, \\text{Radha}\\}$ and $Z = \\{\\text{Tea}, \\text{Coffee}\\}$.",
+    diagram: mkArrowSVG(['Krishna', 'Radha'], ['Tea', 'Coffee'], [[0, 0], [0, 1], [1, 0], [1, 1]], { leftName: 'Y', rightName: 'Z' }),
+    text: "Which of the following is $Y \\times Z$?",
+    options: [
+      "$\\{(Krishna, Tea), (Krishna, Coffee), (Radha, Tea), (Radha, Coffee)\\}$",
+      "$\\{(Tea, Krishna), (Coffee, Krishna), (Tea, Radha), (Coffee, Radha)\\}$",
+      "$\\{(Krishna, Radha), (Tea, Coffee)\\}$",
+      "$\\{(Krishna, Tea), (Radha, Coffee)\\}$"
+    ],
+    correct: 0
+  }
+];
+
+/* ==================================================================
+   SUBJECT CONFIG
+   ================================================================== */
+const SUBJECTS = {
+  math: {
+    key: 'math',
+    examTitle: 'SETS — Confidence Level Test I',
+    examSubtitle: 'The Leading Maths · Grade 8 · Chapter 1: Sets',
+    fullMarks: 15,
+    timeMinutes: 30,
+    passPercent: 80,
+    instructions: [
+      "15 multiple-choice questions, based on the \"Confidence Level Test I\" (Sets) from The Leading Maths – 8.",
+      "You have 30 minutes. A timer will count down at the top of the screen.",
+      "You can move between questions freely and change your answers before submitting.",
+      "The exam auto-submits when the timer reaches zero.",
+      "You need 80% (12 out of 15) to pass."
+    ],
+    questions: QUESTIONS_MATH
+  },
+  optmath: {
+    key: 'optmath',
+    examTitle: 'RELATION — Order Pair & Cartesian Product',
+    examSubtitle: 'Infinity Optional Mathematics · Grade 8 · Unit 1: Relation',
+    fullMarks: 15,
+    timeMinutes: 30,
+    passPercent: 80,
+    instructions: [
+      "15 multiple-choice questions compiled from Exercise 1.1 (Order Pair) and Exercise 1.2 (Cartesian Product), Unit 1: Relation.",
+      "You have 30 minutes. A timer will count down at the top of the screen.",
+      "You can move between questions freely and change your answers before submitting.",
+      "The exam auto-submits when the timer reaches zero.",
+      "You need 80% (12 out of 15) to pass.",
+      "Note: Unit 1 doesn't include a printed timed test in the source book — this set is built directly from the worked examples and exercise questions, in the same format as the Sets test."
+    ],
+    questions: QUESTIONS_OPTMATH
+  }
+};
+
+let activeKey = 'math';
+
+/* ---------------- STATE ---------------- */
+let currentSubject = null;
+let current = 0;
+let answers = [];
+let remaining = 0;
+let timerInterval = null;
+let startTime = null;
+let runtimeQuestions = [];
+let TOTAL_MARKS = 0;
+let PASS_PERCENT = 80;
+
+function shuffleArray(arr) {
+  const a = arr.slice();
+  for (let i = a.length - 1; i > 0; i--) {
+    const j = Math.floor(Math.random() * (i + 1));
+    [a[i], a[j]] = [a[j], a[i]];
+  }
+  return a;
+}
+function buildRuntimeQuestions(questions) {
+  return questions.map(q => {
+    const order = shuffleArray(q.options.map((_, i) => i));
+    const options = order.map(i => q.options[i]);
+    const correct = order.indexOf(q.correct);
+    return { context: q.context, text: q.text, diagram: q.diagram, options, correct };
+  });
+}
+function escapeHtml(str) {
+  return String(str).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+}
+function renderMath(container) {
+  if (window.renderMathInElement) {
+    renderMathInElement(container, {
+      delimiters: [
+        { left: '$$', right: '$$', display: true },
+        { left: '$', right: '$', display: false }
+      ],
+      throwOnError: false
+    });
+  }
+}
+
+/* ---------------- ELEMENTS ---------------- */
+const subjectTabs = document.getElementById('subjectTabs');
+const startScreen = document.getElementById('startScreen');
+const examScreen = document.getElementById('examScreen');
+const resultScreen = document.getElementById('resultScreen');
+const startBtn = document.getElementById('startBtn');
+const studentNameInput = document.getElementById('studentName');
+const timerBox = document.getElementById('timerBox');
+const progressBar = document.getElementById('progressBar');
+const qPalette = document.getElementById('qPalette');
+const qNumLabel = document.getElementById('qNumLabel');
+const qMarkLabel = document.getElementById('qMarkLabel');
+const qContext = document.getElementById('qContext');
+const qDiagram = document.getElementById('qDiagram');
+const qText = document.getElementById('qText');
+const qOptions = document.getElementById('qOptions');
+const prevBtn = document.getElementById('prevBtn');
+const nextBtn = document.getElementById('nextBtn');
+const submitBtn = document.getElementById('submitBtn');
+const retakeBtn = document.getElementById('retakeBtn');
+const reviewBtn = document.getElementById('reviewBtn');
+const reviewArea = document.getElementById('reviewArea');
+const examSubjectLabel = document.getElementById('examSubjectLabel');
+const resultSubjectLabel = document.getElementById('resultSubjectLabel');
+const homeBtn = document.getElementById('homeBtn');
+const workCanvas = document.getElementById('workCanvas');
+const workCtx = workCanvas.getContext('2d');
+const toolPenBtn = document.getElementById('toolPenBtn');
+const toolEraserBtn = document.getElementById('toolEraserBtn');
+const clearCanvasBtn = document.getElementById('clearCanvasBtn');
+const workPhotoInput = document.getElementById('workPhotoInput');
+const photoPreviewWrap = document.getElementById('photoPreviewWrap');
+const photoPreviewImg = document.getElementById('photoPreviewImg');
+const removePhotoBtn = document.getElementById('removePhotoBtn');
+
+/* ---------------- WORKING AREA (drawing pad + photo upload) ---------------- */
+let workData = [];
+let currentTool = 'pen';
+let isDrawing = false;
+let lastPos = null;
+const BLANK_CANVAS_DATAURL = workCanvas.toDataURL();
+
+function setTool(tool) {
+  currentTool = tool;
+  if (tool === 'eraser') {
+    workCtx.globalCompositeOperation = 'destination-out';
+    workCtx.lineWidth = 22;
+  } else {
+    workCtx.globalCompositeOperation = 'source-over';
+    workCtx.lineWidth = 2.6;
+    workCtx.strokeStyle = '#2b2f3a';
+  }
+  workCtx.lineCap = 'round';
+  workCtx.lineJoin = 'round';
+  toolPenBtn.classList.toggle('active', tool === 'pen');
+  toolEraserBtn.classList.toggle('active', tool === 'eraser');
+}
+toolPenBtn.addEventListener('click', () => setTool('pen'));
+toolEraserBtn.addEventListener('click', () => setTool('eraser'));
+clearCanvasBtn.addEventListener('click', () => {
+  workCtx.clearRect(0, 0, workCanvas.width, workCanvas.height);
+});
+setTool('pen');
+
+function getCanvasPos(e) {
+  const rect = workCanvas.getBoundingClientRect();
+  const scaleX = workCanvas.width / rect.width;
+  const scaleY = workCanvas.height / rect.height;
+  return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
+}
+workCanvas.addEventListener('pointerdown', e => {
+  isDrawing = true;
+  workCanvas.setPointerCapture(e.pointerId);
+  lastPos = getCanvasPos(e);
+});
+workCanvas.addEventListener('pointermove', e => {
+  if (!isDrawing) return;
+  const pos = getCanvasPos(e);
+  workCtx.beginPath();
+  workCtx.moveTo(lastPos.x, lastPos.y);
+  workCtx.lineTo(pos.x, pos.y);
+  workCtx.stroke();
+  lastPos = pos;
+});
+['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
+  workCanvas.addEventListener(evt, () => { isDrawing = false; lastPos = null; });
+});
+
+/* Photo upload: read the chosen/captured image, downscale it so it doesn't
+   blow up memory across 15 questions, and store it as a JPEG data URL. */
+function loadFileAsResizedDataURL(file, maxDim = 900, quality = 0.82) {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onload = e => {
+      const img = new Image();
+      img.onload = () => {
+        let { width, height } = img;
+        if (width > maxDim || height > maxDim) {
+          if (width > height) { height = Math.round(height * maxDim / width); width = maxDim; }
+          else { width = Math.round(width * maxDim / height); height = maxDim; }
+        }
+        const c = document.createElement('canvas');
+        c.width = width; c.height = height;
+        const cctx = c.getContext('2d');
+        cctx.fillStyle = '#fff';
+        cctx.fillRect(0, 0, width, height);
+        cctx.drawImage(img, 0, 0, width, height);
+        resolve(c.toDataURL('image/jpeg', quality));
+      };
+      img.onerror = () => reject(new Error('Could not read that image.'));
+      img.src = e.target.result;
+    };
+    reader.onerror = () => reject(new Error('Could not read that file.'));
+    reader.readAsDataURL(file);
+  });
+}
+function renderPhotoPreview() {
+  const p = workData[current] && workData[current].photo;
+  if (p) {
+    photoPreviewImg.src = p;
+    photoPreviewWrap.style.display = 'block';
+  } else {
+    photoPreviewImg.src = '';
+    photoPreviewWrap.style.display = 'none';
+  }
+}
+workPhotoInput.addEventListener('change', async e => {
+  const file = e.target.files[0];
+  workPhotoInput.value = '';
+  if (!file) return;
+  if (!file.type.startsWith('image/')) {
+    alert('Please choose an image file.');
+    return;
+  }
+  try {
+    const dataUrl = await loadFileAsResizedDataURL(file);
+    if (!workData[current]) return;
+    workData[current].photo = dataUrl;
+    renderPhotoPreview();
+  } catch (err) {
+    alert('Could not load that photo. Please try another one.');
+  }
+});
+removePhotoBtn.addEventListener('click', () => {
+  if (!workData[current]) return;
+  workData[current].photo = null;
+  renderPhotoPreview();
+});
+
+function loadCurrentWork() {
+  const w = workData[current];
+  workCtx.clearRect(0, 0, workCanvas.width, workCanvas.height);
+  if (w && w.drawing && w.drawing !== BLANK_CANVAS_DATAURL) {
+    const img = new Image();
+    img.onload = () => { workCtx.drawImage(img, 0, 0, workCanvas.width, workCanvas.height); };
+    img.src = w.drawing;
+  }
+  renderPhotoPreview();
+}
+function saveCurrentWork() {
+  if (!workData[current]) return;
+  workData[current].drawing = workCanvas.toDataURL();
+}
+function goToQuestion(index) {
+  saveCurrentWork();
+  current = index;
+  renderQuestion();
+  loadCurrentWork();
+}
+
+/* ---------------- HOME BUTTON ---------------- */
+function goHome() {
+  if (examScreen.style.display === 'block') {
+    const ok = confirm('Leave the exam and go home? Your progress will be lost.');
+    if (!ok) return;
+    clearInterval(timerInterval);
+  }
+  examScreen.style.display = 'none';
+  resultScreen.style.display = 'none';
+  startScreen.style.display = 'block';
+  subjectTabs.style.display = 'flex';
+  renderStartScreenForSubject(activeKey);
+}
+homeBtn.addEventListener('click', goHome);
+
+/* ---------------- TABS / START SCREEN CONTENT ---------------- */
+function renderStartScreenForSubject(key) {
+  const s = SUBJECTS[key];
+  document.getElementById('startExamTitle').textContent = s.examTitle;
+  document.getElementById('startExamSubtitle').textContent = s.examSubtitle;
+  document.getElementById('badgeFM').textContent = `Full Marks: ${s.fullMarks}`;
+  document.getElementById('badgeTime').textContent = `Time: ${s.timeMinutes} Minutes`;
+  document.getElementById('badgePass').textContent = `Pass Mark: ${s.passPercent}%`;
+  const ul = document.getElementById('startInstructions');
+  ul.innerHTML = '';
+  s.instructions.forEach(text => {
+    const li = document.createElement('li');
+    li.textContent = text;
+    ul.appendChild(li);
+  });
+  document.querySelectorAll('.tab-btn').forEach(btn => btn.classList.toggle('active', btn.dataset.key === key));
+}
+document.querySelectorAll('.tab-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    activeKey = btn.dataset.key;
+    renderStartScreenForSubject(activeKey);
+    examScreen.style.display = 'none';
+    resultScreen.style.display = 'none';
+    startScreen.style.display = 'block';
+  });
+});
+renderStartScreenForSubject(activeKey);
+
+/* ---------------- START ---------------- */
+startBtn.addEventListener('click', () => {
+  currentSubject = SUBJECTS[activeKey];
+  runtimeQuestions = buildRuntimeQuestions(currentSubject.questions);
+  answers = new Array(runtimeQuestions.length).fill(null);
+  workData = runtimeQuestions.map(() => ({ drawing: null, photo: null }));
+  TOTAL_MARKS = runtimeQuestions.length;
+  PASS_PERCENT = currentSubject.passPercent;
+  remaining = currentSubject.timeMinutes * 60;
+  current = 0;
+
+  examSubjectLabel.textContent = currentSubject.examTitle;
+  subjectTabs.style.display = 'none';
+  startScreen.style.display = 'none';
+  examScreen.style.display = 'block';
+  startTime = Date.now();
+  buildPalette();
+  renderQuestion();
+  loadCurrentWork();
+  startTimer();
+});
+
+/* ---------------- TIMER ---------------- */
+function startTimer() {
+  updateTimerDisplay();
+  timerInterval = setInterval(() => {
+    remaining--;
+    updateTimerDisplay();
+    if (remaining <= 0) {
+      clearInterval(timerInterval);
+      finishExam(true);
+    }
+  }, 1000);
+}
+function updateTimerDisplay() {
+  const m = Math.floor(remaining / 60);
+  const s = remaining % 60;
+  timerBox.textContent = '⏱ ' + String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
+  timerBox.classList.remove('warn', 'danger');
+  if (remaining <= 60) timerBox.classList.add('danger');
+  else if (remaining <= 300) timerBox.classList.add('warn');
+}
+
+/* ---------------- PALETTE ---------------- */
+function buildPalette() {
+  qPalette.innerHTML = '';
+  runtimeQuestions.forEach((_, i) => {
+    const dot = document.createElement('div');
+    dot.className = 'q-dot';
+    dot.textContent = i + 1;
+    dot.addEventListener('click', () => { goToQuestion(i); });
+    qPalette.appendChild(dot);
+  });
+}
+function refreshPalette() {
+  [...qPalette.children].forEach((dot, i) => {
+    dot.classList.toggle('answered', answers[i] !== null);
+    dot.classList.toggle('current', i === current);
+  });
+}
+
+/* ---------------- RENDER QUESTION ---------------- */
+function renderQuestion() {
+  const q = runtimeQuestions[current];
+  qNumLabel.textContent = `Question ${current + 1} of ${runtimeQuestions.length}`;
+  qMarkLabel.textContent = '1 mark';
+  if (q.context) {
+    qContext.style.display = 'block';
+    qContext.textContent = q.context;
+  } else {
+    qContext.style.display = 'none';
+  }
+  if (q.diagram) {
+    qDiagram.style.display = 'flex';
+    qDiagram.innerHTML = q.diagram;
+  } else {
+    qDiagram.style.display = 'none';
+    qDiagram.innerHTML = '';
+  }
+  qText.textContent = q.text;
+  qOptions.innerHTML = '';
+  q.options.forEach((opt, i) => {
+    const label = document.createElement('label');
+    label.className = 'option' + (answers[current] === i ? ' selected' : '');
+    const input = document.createElement('input');
+    input.type = 'radio';
+    input.name = 'opt';
+    if (answers[current] === i) input.checked = true;
+    const span = document.createElement('span');
+    span.className = 'opt-text';
+    span.textContent = opt;
+    label.appendChild(input);
+    label.appendChild(span);
+    label.addEventListener('click', () => {
+      answers[current] = i;
+      renderQuestion();
+      refreshPalette();
+    });
+    qOptions.appendChild(label);
+  });
+
+  prevBtn.disabled = current === 0;
+  const isLast = current === runtimeQuestions.length - 1;
+  nextBtn.style.display = isLast ? 'none' : 'inline-block';
+  submitBtn.style.display = isLast ? 'inline-block' : 'none';
+
+  const answeredCount = answers.filter(a => a !== null).length;
+  progressBar.style.width = (answeredCount / runtimeQuestions.length * 100) + '%';
+  refreshPalette();
+
+  renderMath(qContext);
+  renderMath(qText);
+  renderMath(qOptions);
+}
+
+prevBtn.addEventListener('click', () => { if (current > 0) { goToQuestion(current - 1); } });
+nextBtn.addEventListener('click', () => { if (current < runtimeQuestions.length - 1) { goToQuestion(current + 1); } });
+submitBtn.addEventListener('click', () => {
+  const unanswered = answers.filter(a => a === null).length;
+  if (unanswered > 0) {
+    const ok = confirm(`You have ${unanswered} unanswered question(s). Submit anyway?`);
+    if (!ok) return;
+  }
+  saveCurrentWork();
+  clearInterval(timerInterval);
+  finishExam(false);
+});
+
+/* ---------------- FINISH / SCORE ---------------- */
+function finishExam(autoSubmitted) {
+  const elapsedSeconds = Math.round((Date.now() - startTime) / 1000);
+  let correctCount = 0;
+  runtimeQuestions.forEach((q, i) => { if (answers[i] === q.correct) correctCount++; });
+  const wrongCount = runtimeQuestions.length - correctCount;
+  const percent = Math.round((correctCount / TOTAL_MARKS) * 100);
+  const passed = percent >= PASS_PERCENT;
+
+  examScreen.style.display = 'none';
+  resultScreen.style.display = 'block';
+  subjectTabs.style.display = 'flex';
+
+  resultSubjectLabel.textContent = currentSubject.examTitle;
+
+  const badge = document.getElementById('resultBadge');
+  badge.textContent = passed ? 'PASS ✔' : 'FAIL ✘';
+  badge.className = 'result-badge ' + (passed ? 'pass' : 'fail');
+
+  const name = studentNameInput.value.trim();
+  document.getElementById('resultName').textContent = name ? `Result for ${name}` : 'Your Result';
+
+  document.getElementById('statScore').textContent = `${correctCount} / ${TOTAL_MARKS}`;
+  document.getElementById('statPercent').textContent = `${percent}%`;
+  document.getElementById('statTime').textContent = formatDuration(elapsedSeconds) + (autoSubmitted ? ' (time up)' : '');
+  document.getElementById('statCorrect').textContent = correctCount;
+  document.getElementById('statWrong').textContent = wrongCount;
+
+  buildReview();
+}
+
+function formatDuration(totalSeconds) {
+  const m = Math.floor(totalSeconds / 60);
+  const s = totalSeconds % 60;
+  return `${m}m ${s}s`;
+}
+
+/* ---------------- REVIEW ---------------- */
+function buildReview() {
+  reviewArea.innerHTML = '';
+  reviewArea.style.display = 'none';
+  reviewBtn.textContent = 'View Answer Review ▾';
+  runtimeQuestions.forEach((q, i) => {
+    const userAns = answers[i];
+    const isCorrect = userAns === q.correct;
+    const div = document.createElement('div');
+    div.className = 'review-item ' + (isCorrect ? 'correct' : 'wrong');
+    const yourAnsText = userAns === null ? 'Not answered' : q.options[userAns];
+    const w = workData[i] || {};
+    const hasDrawing = w.drawing && w.drawing !== BLANK_CANVAS_DATAURL;
+    const hasPhoto = !!w.photo;
+    div.innerHTML = `
+      <div class="review-head">
+        <span>Question ${i + 1}</span>
+        <span class="tag ${isCorrect ? 'correct' : 'wrong'}">${isCorrect ? 'CORRECT' : 'INCORRECT'}</span>
+      </div>
+      <div class="review-q">${q.context ? escapeHtml(q.context) + '<br>' : ''}${escapeHtml(q.text)}</div>
+      ${q.diagram ? `<div class="q-diagram" style="display:flex;margin:10px 0;">${q.diagram}</div>` : ''}
+      <div class="review-ans">
+        <div class="your ${isCorrect ? 'ok' : ''}">Your answer: ${escapeHtml(yourAnsText)}</div>
+        ${!isCorrect ? `<div class="correctline">Correct answer: ${escapeHtml(q.options[q.correct])}</div>` : ''}
+      </div>
+      ${(hasDrawing || hasPhoto) ? `
+      <div class="work-review">
+        <div class="wr-label">Your working</div>
+        ${hasDrawing ? `<img class="work-thumb" src="${w.drawing}" alt="Your drawing for question ${i + 1}">` : ''}
+        ${hasPhoto ? `<img class="work-thumb" src="${w.photo}" alt="Your uploaded photo for question ${i + 1}" style="margin-top:${hasDrawing ? '8px' : '0'};">` : ''}
+      </div>` : ''}
+    `;
+    reviewArea.appendChild(div);
+  });
+  renderMath(reviewArea);
+}
+reviewBtn.addEventListener('click', () => {
+  const visible = reviewArea.style.display === 'block';
+  reviewArea.style.display = visible ? 'none' : 'block';
+  reviewBtn.textContent = visible ? 'View Answer Review ▾' : 'Hide Answer Review ▴';
+});
+
+/* ---------------- RETAKE ---------------- */
+retakeBtn.addEventListener('click', () => {
+  resultScreen.style.display = 'none';
+  startScreen.style.display = 'block';
+  subjectTabs.style.display = 'flex';
+  renderStartScreenForSubject(activeKey);
+});
+</script>
+</body>
+</html>
