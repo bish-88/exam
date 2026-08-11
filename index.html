@@ -52,9 +52,8 @@
     color:var(--muted);
     font-size:0.9rem;
   }
-  .home-btn{
+  .home-btn, .history-btn{
     position:absolute;
-    left:0;
     top:2px;
     background:#fff;
     border:1.5px solid var(--border);
@@ -65,10 +64,41 @@
     color:var(--brand-dark);
     box-shadow:var(--shadow);
   }
-  .home-btn:hover{border-color:var(--brand);background:#f6f5ff;}
+  .home-btn{left:0;}
+  .history-btn{right:0;}
+  .home-btn:hover, .history-btn:hover{border-color:var(--brand);background:#f6f5ff;}
   @media (max-width:560px){
-    .home-btn{position:static;display:inline-flex;margin-bottom:10px;}
+    .home-btn, .history-btn{position:static;display:inline-flex;margin:0 6px 10px;}
   }
+
+  /* HISTORY SCREEN */
+  #historyScreen{display:none;}
+  .history-toprow{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:6px;flex-wrap:wrap;}
+  .history-empty{color:var(--muted);text-align:center;padding:30px 10px;font-size:0.92rem;}
+  .history-entry{
+    border:1.5px solid var(--border);
+    border-radius:12px;
+    padding:14px 16px;
+    margin-bottom:10px;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+    gap:12px;
+    flex-wrap:wrap;
+  }
+  .history-entry.pass{border-left:4px solid var(--pass);}
+  .history-entry.fail{border-left:4px solid var(--fail);}
+  .history-main{flex:1;min-width:180px;}
+  .history-subject{font-weight:800;color:var(--brand-dark);font-size:0.95rem;}
+  .history-meta{color:var(--muted);font-size:0.8rem;margin-top:2px;}
+  .history-score{
+    text-align:right;
+    min-width:90px;
+  }
+  .history-score .hs-val{font-weight:800;font-size:1.1rem;}
+  .history-score .hs-val.pass{color:var(--pass);}
+  .history-score .hs-val.fail{color:var(--fail);}
+  .history-score .hs-pct{font-size:0.78rem;color:var(--muted);}
 
   /* SUBJECT TABS */
   .tabbar{
@@ -144,7 +174,7 @@
     margin-bottom:6px;
     font-size:0.9rem;
   }
-  .name-field input{
+  .name-field input, .name-field select{
     width:100%;
     padding:12px 14px;
     border-radius:10px;
@@ -152,8 +182,10 @@
     font-size:1rem;
     outline:none;
     transition:border-color .15s;
+    font-family:inherit;
+    background:#fff;
   }
-  .name-field input:focus{border-color:var(--brand);}
+  .name-field input:focus, .name-field select:focus{border-color:var(--brand);}
   button{
     font-family:inherit;
     cursor:pointer;
@@ -322,7 +354,7 @@
   .tool-btn.active{border-color:var(--brand);color:var(--brand-dark);background:#f0eeff;}
   .tool-btn.clear-btn{color:var(--fail);border-color:#fecaca;}
   .tool-btn.clear-btn:hover{background:#fff1f1;}
-  #uploadPhotoLabel{margin-left:auto;cursor:pointer;}
+  #uploadPhotoLabel{cursor:pointer;}
   .work-canvas{
     display:block;
     width:100%;
@@ -470,6 +502,7 @@
 <div class="wrap">
   <header class="top">
     <button class="home-btn" id="homeBtn" title="Go home">🏠 Home</button>
+    <button class="history-btn" id="historyBtn" title="View past results">📊 Past Results</button>
     <h1>Grade 8 Practice Exams</h1>
     <p>The Leading Maths &amp; Infinity Optional Mathematics · Book 8</p>
   </header>
@@ -516,15 +549,11 @@
 
       <div class="work-area">
         <div class="work-area-label">✏️ Show your work</div>
-        <div class="work-area-hint">Draw your working below, or upload a photo of it if you solved it on paper — whichever is easier. Not auto-graded, but it's saved so it can be checked after you submit.</div>
+        <div class="work-area-hint">Solve it on paper, then upload a photo of your working here. Not auto-graded, but it's saved so it can be checked after you submit.</div>
         <div class="canvas-toolbar">
-          <button type="button" class="tool-btn active" id="toolPenBtn">✏️ Pen</button>
-          <button type="button" class="tool-btn" id="toolEraserBtn">🧽 Eraser</button>
           <label class="tool-btn" id="uploadPhotoLabel" for="workPhotoInput">📷 Upload Photo</label>
           <input type="file" id="workPhotoInput" accept="image/*" capture="environment" style="display:none;">
-          <button type="button" class="tool-btn clear-btn" id="clearCanvasBtn">Clear Drawing</button>
         </div>
-        <canvas class="work-canvas" id="workCanvas" width="700" height="260"></canvas>
         <div class="photo-preview-wrap" id="photoPreviewWrap" style="display:none;">
           <div class="photo-preview-label">Uploaded photo:</div>
           <img id="photoPreviewImg" class="photo-preview-img" alt="Uploaded working photo">
@@ -564,7 +593,24 @@
     <div id="reviewArea" style="display:none;"></div>
   </div>
 
-  <footer>Practice exams generated from "The Leading Maths – 8" (Sets) and "Infinity Optional Mathematics – Book 8" (Relation) · For personal study use.</footer>
+  <!-- HISTORY SCREEN -->
+  <div class="card" id="historyScreen">
+    <div class="history-toprow">
+      <h2 style="margin:0;font-size:1.2rem;color:var(--brand-dark);">📊 Past Results</h2>
+      <button class="btn ghost" id="historyBackBtn">◀ Back</button>
+    </div>
+    <p style="color:var(--muted);font-size:0.85rem;margin-top:4px;">Saved on this device only — every attempt taken in this browser shows up here, newest first.</p>
+    <div class="name-field" style="margin:16px 0;">
+      <label for="historyNameFilter">Filter by name</label>
+      <select id="historyNameFilter"></select>
+    </div>
+    <div id="historyList"></div>
+    <div style="margin-top:16px;">
+      <button class="btn ghost" id="clearHistoryBtn" style="color:var(--fail);border-color:#fecaca;">Clear History</button>
+    </div>
+  </div>
+
+  <footer>Practice exams · For personal study use.</footer>
 </div>
 
 <script>
@@ -1145,68 +1191,19 @@ const reviewArea = document.getElementById('reviewArea');
 const examSubjectLabel = document.getElementById('examSubjectLabel');
 const resultSubjectLabel = document.getElementById('resultSubjectLabel');
 const homeBtn = document.getElementById('homeBtn');
-const workCanvas = document.getElementById('workCanvas');
-const workCtx = workCanvas.getContext('2d');
-const toolPenBtn = document.getElementById('toolPenBtn');
-const toolEraserBtn = document.getElementById('toolEraserBtn');
-const clearCanvasBtn = document.getElementById('clearCanvasBtn');
+const historyBtn = document.getElementById('historyBtn');
+const historyScreen = document.getElementById('historyScreen');
+const historyBackBtn = document.getElementById('historyBackBtn');
+const historyNameFilter = document.getElementById('historyNameFilter');
+const historyList = document.getElementById('historyList');
+const clearHistoryBtn = document.getElementById('clearHistoryBtn');
 const workPhotoInput = document.getElementById('workPhotoInput');
 const photoPreviewWrap = document.getElementById('photoPreviewWrap');
 const photoPreviewImg = document.getElementById('photoPreviewImg');
 const removePhotoBtn = document.getElementById('removePhotoBtn');
 
-/* ---------------- WORKING AREA (drawing pad + photo upload) ---------------- */
+/* ---------------- WORKING AREA (photo upload) ---------------- */
 let workData = [];
-let currentTool = 'pen';
-let isDrawing = false;
-let lastPos = null;
-const BLANK_CANVAS_DATAURL = workCanvas.toDataURL();
-
-function setTool(tool) {
-  currentTool = tool;
-  if (tool === 'eraser') {
-    workCtx.globalCompositeOperation = 'destination-out';
-    workCtx.lineWidth = 22;
-  } else {
-    workCtx.globalCompositeOperation = 'source-over';
-    workCtx.lineWidth = 2.6;
-    workCtx.strokeStyle = '#2b2f3a';
-  }
-  workCtx.lineCap = 'round';
-  workCtx.lineJoin = 'round';
-  toolPenBtn.classList.toggle('active', tool === 'pen');
-  toolEraserBtn.classList.toggle('active', tool === 'eraser');
-}
-toolPenBtn.addEventListener('click', () => setTool('pen'));
-toolEraserBtn.addEventListener('click', () => setTool('eraser'));
-clearCanvasBtn.addEventListener('click', () => {
-  workCtx.clearRect(0, 0, workCanvas.width, workCanvas.height);
-});
-setTool('pen');
-
-function getCanvasPos(e) {
-  const rect = workCanvas.getBoundingClientRect();
-  const scaleX = workCanvas.width / rect.width;
-  const scaleY = workCanvas.height / rect.height;
-  return { x: (e.clientX - rect.left) * scaleX, y: (e.clientY - rect.top) * scaleY };
-}
-workCanvas.addEventListener('pointerdown', e => {
-  isDrawing = true;
-  workCanvas.setPointerCapture(e.pointerId);
-  lastPos = getCanvasPos(e);
-});
-workCanvas.addEventListener('pointermove', e => {
-  if (!isDrawing) return;
-  const pos = getCanvasPos(e);
-  workCtx.beginPath();
-  workCtx.moveTo(lastPos.x, lastPos.y);
-  workCtx.lineTo(pos.x, pos.y);
-  workCtx.stroke();
-  lastPos = pos;
-});
-['pointerup', 'pointerleave', 'pointercancel'].forEach(evt => {
-  workCanvas.addEventListener(evt, () => { isDrawing = false; lastPos = null; });
-});
 
 /* Photo upload: read the chosen/captured image, downscale it so it doesn't
    blow up memory across 15 questions, and store it as a JPEG data URL. */
@@ -1270,18 +1267,10 @@ removePhotoBtn.addEventListener('click', () => {
 });
 
 function loadCurrentWork() {
-  const w = workData[current];
-  workCtx.clearRect(0, 0, workCanvas.width, workCanvas.height);
-  if (w && w.drawing && w.drawing !== BLANK_CANVAS_DATAURL) {
-    const img = new Image();
-    img.onload = () => { workCtx.drawImage(img, 0, 0, workCanvas.width, workCanvas.height); };
-    img.src = w.drawing;
-  }
   renderPhotoPreview();
 }
 function saveCurrentWork() {
-  if (!workData[current]) return;
-  workData[current].drawing = workCanvas.toDataURL();
+  // Photo is written straight into workData on upload, nothing to flush here.
 }
 function goToQuestion(index) {
   saveCurrentWork();
@@ -1290,20 +1279,131 @@ function goToQuestion(index) {
   loadCurrentWork();
 }
 
-/* ---------------- HOME BUTTON ---------------- */
-function goHome() {
+/* ---------------- RESULTS HISTORY (saved on this device only) ---------------- */
+const HISTORY_KEY = 'examResultsHistory_v1';
+function loadHistory() {
+  try {
+    const raw = localStorage.getItem(HISTORY_KEY);
+    return raw ? JSON.parse(raw) : [];
+  } catch (e) {
+    return [];
+  }
+}
+function saveHistoryList(list) {
+  try {
+    localStorage.setItem(HISTORY_KEY, JSON.stringify(list.slice(0, 200)));
+  } catch (e) {
+    // Storage unavailable (private browsing, quota, etc.) -- fail silently,
+    // the exam itself still works fine without history.
+  }
+}
+function addHistoryEntry(entry) {
+  const list = loadHistory();
+  list.unshift(entry);
+  saveHistoryList(list);
+}
+function formatHistoryDate(ts) {
+  const d = new Date(ts);
+  return d.toLocaleDateString(undefined, { month: 'short', day: 'numeric', year: 'numeric' }) +
+    ' · ' + d.toLocaleTimeString(undefined, { hour: '2-digit', minute: '2-digit' });
+}
+let historyNameFilterValue = 'All';
+function renderHistoryScreen() {
+  const list = loadHistory();
+  const names = Array.from(new Set(list.map(e => (e.name && e.name.trim()) || 'No name entered'))).sort();
+  historyNameFilter.innerHTML = '';
+  const allOpt = document.createElement('option');
+  allOpt.value = 'All';
+  allOpt.textContent = 'All students';
+  historyNameFilter.appendChild(allOpt);
+  names.forEach(n => {
+    const opt = document.createElement('option');
+    opt.value = n;
+    opt.textContent = n;
+    historyNameFilter.appendChild(opt);
+  });
+  if (!names.includes(historyNameFilterValue) && historyNameFilterValue !== 'All') historyNameFilterValue = 'All';
+  historyNameFilter.value = historyNameFilterValue;
+
+  const filtered = historyNameFilterValue === 'All'
+    ? list
+    : list.filter(e => ((e.name && e.name.trim()) || 'No name entered') === historyNameFilterValue);
+
+  historyList.innerHTML = '';
+  if (filtered.length === 0) {
+    historyList.innerHTML = '<div class="history-empty">No results yet — take an exam and it will show up here.</div>';
+    return;
+  }
+  filtered.forEach(entry => {
+    const div = document.createElement('div');
+    div.className = 'history-entry ' + (entry.passed ? 'pass' : 'fail');
+    div.innerHTML = `
+      <div class="history-main">
+        <div class="history-subject">${escapeHtml(entry.subjectTitle)}</div>
+        <div class="history-meta">${escapeHtml(entry.name || 'No name entered')} · ${formatHistoryDate(entry.timestamp)} · ${escapeHtml(entry.timeTaken)}</div>
+      </div>
+      <div class="history-score">
+        <div class="hs-val ${entry.passed ? 'pass' : 'fail'}">${entry.score}/${entry.total} ${entry.passed ? 'PASS' : 'FAIL'}</div>
+        <div class="hs-pct">${entry.percent}%</div>
+      </div>
+    `;
+    historyList.appendChild(div);
+  });
+}
+historyNameFilter.addEventListener('change', () => {
+  historyNameFilterValue = historyNameFilter.value;
+  renderHistoryScreen();
+});
+clearHistoryBtn.addEventListener('click', () => {
+  const ok = confirm('Clear all saved results on this device? This cannot be undone.');
+  if (!ok) return;
+  saveHistoryList([]);
+  renderHistoryScreen();
+});
+
+/* ---------------- HOME / HISTORY NAVIGATION ---------------- */
+const HISTORY_PASSWORD = '1biswash';
+function confirmLeaveExamIfNeeded() {
   if (examScreen.style.display === 'block') {
-    const ok = confirm('Leave the exam and go home? Your progress will be lost.');
-    if (!ok) return;
+    const ok = confirm('Leave the exam? Your progress will be lost.');
+    if (!ok) return false;
     clearInterval(timerInterval);
   }
+  return true;
+}
+function goHome() {
+  if (!confirmLeaveExamIfNeeded()) return;
   examScreen.style.display = 'none';
   resultScreen.style.display = 'none';
+  historyScreen.style.display = 'none';
   startScreen.style.display = 'block';
   subjectTabs.style.display = 'flex';
   renderStartScreenForSubject(activeKey);
 }
 homeBtn.addEventListener('click', goHome);
+
+function openHistory() {
+  if (!confirmLeaveExamIfNeeded()) return;
+  const pwd = prompt('Past Results is password-protected. Enter password:');
+  if (pwd === null) return; // cancelled
+  if (pwd !== HISTORY_PASSWORD) {
+    alert('Incorrect password.');
+    return;
+  }
+  examScreen.style.display = 'none';
+  resultScreen.style.display = 'none';
+  startScreen.style.display = 'none';
+  subjectTabs.style.display = 'none';
+  historyScreen.style.display = 'block';
+  renderHistoryScreen();
+}
+historyBtn.addEventListener('click', openHistory);
+historyBackBtn.addEventListener('click', () => {
+  historyScreen.style.display = 'none';
+  startScreen.style.display = 'block';
+  subjectTabs.style.display = 'flex';
+  renderStartScreenForSubject(activeKey);
+});
 
 /* ---------------- TABS / START SCREEN CONTENT ---------------- */
 function renderStartScreenForSubject(key) {
@@ -1338,7 +1438,7 @@ startBtn.addEventListener('click', () => {
   currentSubject = SUBJECTS[activeKey];
   runtimeQuestions = buildRuntimeQuestions(currentSubject.questions);
   answers = new Array(runtimeQuestions.length).fill(null);
-  workData = runtimeQuestions.map(() => ({ drawing: null, photo: null }));
+  workData = runtimeQuestions.map(() => ({ photo: null }));
   TOTAL_MARKS = runtimeQuestions.length;
   PASS_PERCENT = currentSubject.passPercent;
   remaining = currentSubject.timeMinutes * 60;
@@ -1489,6 +1589,17 @@ function finishExam(autoSubmitted) {
   document.getElementById('statCorrect').textContent = correctCount;
   document.getElementById('statWrong').textContent = wrongCount;
 
+  addHistoryEntry({
+    subjectTitle: currentSubject.examTitle,
+    name: name,
+    score: correctCount,
+    total: TOTAL_MARKS,
+    percent: percent,
+    passed: passed,
+    timeTaken: formatDuration(elapsedSeconds) + (autoSubmitted ? ' (time up)' : ''),
+    timestamp: Date.now()
+  });
+
   buildReview();
 }
 
@@ -1510,7 +1621,6 @@ function buildReview() {
     div.className = 'review-item ' + (isCorrect ? 'correct' : 'wrong');
     const yourAnsText = userAns === null ? 'Not answered' : q.options[userAns];
     const w = workData[i] || {};
-    const hasDrawing = w.drawing && w.drawing !== BLANK_CANVAS_DATAURL;
     const hasPhoto = !!w.photo;
     div.innerHTML = `
       <div class="review-head">
@@ -1523,11 +1633,10 @@ function buildReview() {
         <div class="your ${isCorrect ? 'ok' : ''}">Your answer: ${escapeHtml(yourAnsText)}</div>
         ${!isCorrect ? `<div class="correctline">Correct answer: ${escapeHtml(q.options[q.correct])}</div>` : ''}
       </div>
-      ${(hasDrawing || hasPhoto) ? `
+      ${hasPhoto ? `
       <div class="work-review">
         <div class="wr-label">Your working</div>
-        ${hasDrawing ? `<img class="work-thumb" src="${w.drawing}" alt="Your drawing for question ${i + 1}">` : ''}
-        ${hasPhoto ? `<img class="work-thumb" src="${w.photo}" alt="Your uploaded photo for question ${i + 1}" style="margin-top:${hasDrawing ? '8px' : '0'};">` : ''}
+        <img class="work-thumb" src="${w.photo}" alt="Your uploaded photo for question ${i + 1}">
       </div>` : ''}
     `;
     reviewArea.appendChild(div);
