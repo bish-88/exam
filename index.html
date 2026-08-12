@@ -211,6 +211,9 @@
     font-size:1rem;
     font-weight:700;
     transition:background .15s, transform .1s;
+    text-decoration:none;
+    display:inline-block;
+    cursor:pointer;
   }
   .btn:hover{background:var(--brand-dark);}
   .btn:active{transform:scale(0.98);}
@@ -481,6 +484,24 @@
   }
   .stat-box .val{font-size:1.4rem;font-weight:800;color:var(--brand-dark);}
   .stat-box .lbl{font-size:0.78rem;color:var(--muted);margin-top:4px;}
+
+  /* SHARE RESULT (so a parent far away can see it) */
+  .email-sent-hint{
+    margin-top:16px;
+    color:var(--brand-dark);
+    font-size:0.85rem;
+    font-weight:600;
+  }
+  .btn.whatsapp{background:#25D366;}
+  .btn.whatsapp:hover{background:#1ebe57;}
+  .btn.email-share{background:#fff;color:var(--brand-dark);border:1.5px solid var(--brand);}
+  .btn.email-share:hover{background:#f2f0ff;}
+  .btn-sm{
+    padding:8px 16px;
+    font-size:0.85rem;
+    border-radius:8px;
+  }
+  .history-share-row{margin:14px 0 4px;text-align:center;}
   .review-item{
     border:1.5px solid var(--border);
     border-radius:12px;
@@ -601,6 +622,7 @@
         <button class="btn" id="retakeBtn">Retake Exam ↻</button>
         <button class="btn secondary" id="reviewBtn">View Answer Review ▾</button>
       </div>
+      <p class="email-sent-hint">✉️ A result email to your parent has been opened in your mail app — just tap Send there.</p>
     </div>
     <div id="reviewArea" style="display:none;"></div>
   </div>
@@ -611,7 +633,7 @@
       <h2 style="margin:0;font-size:1.2rem;color:var(--brand-dark);">📊 Past Results</h2>
       <button class="btn ghost" id="historyBackBtn">◀ Back</button>
     </div>
-    <p style="color:var(--muted);font-size:0.85rem;margin-top:4px;">Saved on this device only — every attempt taken in this browser shows up here, newest first.</p>
+    <p style="color:var(--muted);font-size:0.85rem;margin-top:4px;">Saved on this device only — every attempt taken in this browser shows up here, newest first. An email is sent automatically after every exam, but you can also tap an entry below to re-send it by Email or WhatsApp.</p>
     <div class="name-field" style="margin:16px 0;">
       <label for="historyNameFilter">Filter by name</label>
       <select id="historyNameFilter"></select>
@@ -823,10 +845,10 @@ const QUESTIONS_MATH = [
     diagram: DIAGRAM_MN,
     text: "(a) What is the definition of a subset?",
     options: [
-      "Set A is a subset of set B if every element of A is also an element of B",
-      "Set A is a subset of set B if A and B have no common elements",
-      "Set A is a subset of set B if A has more elements than B",
-      "Set A is a subset of set B only if A and B are equal"
+      "Set M is a subset of set N if every element of M is also an element of N",
+      "Set M is a subset of set N if M and N have no common elements",
+      "Set M is a subset of set N if M has more elements than N",
+      "Set M is a subset of set N only if M and N are equal"
     ],
     correct: 0
   },
@@ -1383,10 +1405,29 @@ function renderHistoryScreen() {
       arrow.textContent = opening ? '▾' : '▸';
       if (opening && !loaded) {
         loaded = true;
+        const shareRow = document.createElement('div');
+        shareRow.className = 'history-share-row';
+        shareRow.innerHTML = `
+          <button class="btn btn-sm" style="display:none;" data-role="native">📤 Share</button>
+          <a class="btn whatsapp btn-sm" target="_blank" rel="noopener" data-role="whatsapp">💬 WhatsApp</a>
+          <a class="btn email-share btn-sm" data-role="email">✉️ Email</a>
+        `;
+        wireShareButtons(entry, {
+          native: shareRow.querySelector('[data-role="native"]'),
+          whatsapp: shareRow.querySelector('[data-role="whatsapp"]'),
+          email: shareRow.querySelector('[data-role="email"]')
+        });
+        detail.appendChild(shareRow);
+
         if (entry.questions && entry.questions.length) {
-          renderReviewItems(detail, entry.questions);
+          const reviewWrap = document.createElement('div');
+          detail.appendChild(reviewWrap);
+          renderReviewItems(reviewWrap, entry.questions);
         } else {
-          detail.innerHTML = '<div class="history-empty">Detailed answers weren\'t saved for this older result.</div>';
+          const msg = document.createElement('div');
+          msg.className = 'history-empty';
+          msg.textContent = 'Detailed answers weren\'t saved for this older result -- but you can still share the score above.';
+          detail.appendChild(msg);
         }
       }
     });
@@ -1637,7 +1678,7 @@ function finishExam(autoSubmitted) {
 
   const reviewItems = buildReview();
 
-  addHistoryEntry({
+  const entry = {
     subjectTitle: currentSubject.examTitle,
     name: name,
     score: correctCount,
@@ -1647,7 +1688,9 @@ function finishExam(autoSubmitted) {
     timeTaken: formatDuration(elapsedSeconds) + (autoSubmitted ? ' (time up)' : ''),
     timestamp: Date.now(),
     questions: reviewItems
-  });
+  };
+  addHistoryEntry(entry);
+  autoEmailResult(entry);
 }
 
 function formatDuration(totalSeconds) {
@@ -1703,6 +1746,101 @@ function buildReview() {
   reviewBtn.textContent = 'View Answer Review ▾';
   renderReviewItems(reviewArea, items);
   return items;
+}
+
+/* ---------------- SHARE RESULT (so a parent far away can check it) ---------------- */
+/* localStorage never leaves the device it was saved on, so a parent in a
+   different country can't see it there. Every finished exam automatically
+   opens an email addressed to the parent with the score and a
+   question-by-question breakdown pre-filled -- the student just needs to
+   tap Send in their mail app (a browser can't silently send email on its
+   own, for the same reason no website can send mail without you touching
+   "Send" -- there's no server here to do it invisibly). The same email
+   link (and a WhatsApp one) is also available on every Past Results entry,
+   in case a result needs to be re-sent later. */
+const PARENT_EMAIL = 'biswash.barali13@gmail.com';
+function buildShareText(entry) {
+  const lines = [];
+  lines.push(`Grade 8 Practice Exam Result — ${entry.subjectTitle}`);
+  if (entry.name) lines.push(`Student: ${entry.name}`);
+  lines.push(`Score: ${entry.score}/${entry.total} (${entry.percent}%) — ${entry.passed ? 'PASS' : 'FAIL'}`);
+  lines.push(`Time taken: ${entry.timeTaken}`);
+  lines.push(`Date: ${formatHistoryDate(entry.timestamp)}`);
+  if (entry.questions && entry.questions.length) {
+    const wrong = entry.questions
+      .map((q, i) => ({ q, i }))
+      .filter(({ q }) => q.userAnswer !== q.correct);
+    if (wrong.length) {
+      lines.push('');
+      lines.push(`Questions to review (${wrong.length}):`);
+      wrong.forEach(({ q, i }) => {
+        const yourAns = (q.userAnswer === null || q.userAnswer === undefined) ? 'Not answered' : q.options[q.userAnswer];
+        lines.push(`Q${i + 1}: answered "${yourAns}" — correct is "${q.options[q.correct]}"`);
+      });
+    } else {
+      lines.push('');
+      lines.push('All questions answered correctly! 🎉');
+    }
+  }
+  const hasPhotos = !!(entry.questions && entry.questions.some(q => q.photo));
+  if (hasPhotos) {
+    lines.push('');
+    lines.push('(Photos of handwritten working were uploaded — open the exam site\'s Past Results to view them, or ask for a screen share.)');
+  }
+  return lines.join('\n');
+}
+function buildMailto(entry) {
+  const text = buildShareText(entry);
+  const subject = `${entry.subjectTitle} result — ${entry.name || 'Practice Exam'}`;
+  return `mailto:${encodeURIComponent(PARENT_EMAIL)}?subject=${encodeURIComponent(subject)}&body=${encodeURIComponent(text)}`;
+}
+/* Fires right after an exam is submitted -- opens the parent's mail app
+   with the result pre-filled so all that's left is to tap Send. */
+function autoEmailResult(entry) {
+  try {
+    window.location.href = buildMailto(entry);
+  } catch (e) { /* mail app unavailable on this device -- nothing more we can do client-side */ }
+}
+async function dataUrlToFile(dataUrl, filename) {
+  const res = await fetch(dataUrl);
+  const blob = await res.blob();
+  return new File([blob], filename, { type: blob.type || 'image/jpeg' });
+}
+function wireShareButtons(entry, els) {
+  const text = buildShareText(entry);
+  const subject = `${entry.subjectTitle} result — ${entry.name || 'Practice Exam'}`;
+
+  if (els.whatsapp) {
+    els.whatsapp.href = `https://wa.me/?text=${encodeURIComponent(text)}`;
+  }
+  if (els.email) {
+    els.email.href = buildMailto(entry);
+  }
+  if (els.native) {
+    if (navigator.share) {
+      els.native.style.display = 'inline-block';
+      els.native.onclick = async () => {
+        const shareData = { title: subject, text: text };
+        try {
+          if (navigator.canShare && entry.questions) {
+            const photoQs = entry.questions.filter(q => q.photo);
+            if (photoQs.length) {
+              const files = await Promise.all(photoQs.map((q, i) => dataUrlToFile(q.photo, `working-q${i + 1}.jpg`)));
+              if (navigator.canShare({ files })) shareData.files = files;
+            }
+          }
+          await navigator.share(shareData);
+        } catch (e) {
+          // user cancelled the share sheet, or files unsupported -- try text-only as a fallback
+          if (e && e.name !== 'AbortError') {
+            try { await navigator.share({ title: subject, text: text }); } catch (e2) { /* ignore */ }
+          }
+        }
+      };
+    } else {
+      els.native.style.display = 'none';
+    }
+  }
 }
 reviewBtn.addEventListener('click', () => {
   const visible = reviewArea.style.display === 'block';
